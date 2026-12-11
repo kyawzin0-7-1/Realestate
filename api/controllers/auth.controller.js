@@ -48,9 +48,15 @@ export const login = async (req, res) => {
     // Generate cookie token and send to the user
     const age = 1000 * 60 * 60 * 24 * 7;
 
-    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET_KEY, {
-      expiresIn: age,
-    });
+    const token = jwt.sign(
+      { id: user.id, isAdmin: false },
+      process.env.JWT_SECRET_KEY,
+      {
+        expiresIn: age,
+      },
+    );
+
+    const { password: userPassword, ...userInfo } = user;
     res
       .cookie("token", token, {
         httpOnly: true,
@@ -58,7 +64,7 @@ export const login = async (req, res) => {
         maxAge: age,
       })
       .status(200)
-      .json({ msg: "Login Successful" });
+      .json(userInfo);
   } catch (err) {
     console.log(err);
     res.status(500).json({ msg: "Failed to login!" });
