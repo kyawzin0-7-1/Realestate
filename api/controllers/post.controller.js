@@ -15,6 +15,15 @@ export const getPost = async (req, res) => {
   try {
     const post = await prisma.post.findUnique({
       where: { id },
+      include: {
+        postDetail: true,
+        user: {
+          select: {
+            username: true,
+            avatar: true,
+          },
+        },
+      },
     });
     res.status(200).json(post);
   } catch (err) {
@@ -27,17 +36,27 @@ export const addPost = async (req, res) => {
   const body = req.body;
   const tokenUserId = req.userId;
 
-  const newPost = await prisma.post.create({
-    data: {
-      ...body,
-      userId: tokenUserId,
-    },
-  });
   try {
+    const newPost = await prisma.post.create({
+      data: {
+        ...body.postData,
+        user: {
+          connect: {
+            id: tokenUserId,
+          },
+        },
+        postDetail: {
+          create: body.postDetail,
+        },
+      },
+    });
     res.status(200).json(newPost);
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ msg: "Failed to add post" });
+    console.error("ADD POST ERROR:", err);
+
+    res.status(500).json({
+      msg: err.message,
+    });
   }
 };
 
