@@ -1,0 +1,24 @@
+import apiRequest from "./apiRequest";
+import { defer } from "react-router-dom";
+
+export const singlePageLoader = async ({ params }) => {
+  const res = await apiRequest("/posts/" + params.id);
+  return res.data;
+};
+
+export const listPageLoader = async ({ request }) => {
+  const url = new URL(request.url);
+  const query = url.search;
+
+  const postPromise = apiRequest("/posts" + query);
+  return defer({
+    postResponse: postPromise,
+  });
+};
+
+export const profilePageLoader = async () => {
+  const postPromise = apiRequest("/users/profilePosts");
+  return defer({
+    postResponse: postPromise,
+  });
+};

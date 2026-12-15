@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, useMemo } from "react";
 import "./newPostPage.scss";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
@@ -7,17 +7,33 @@ import UploadWidget from "../../components/uploadWidget/uploadWidget";
 import { useNavigate } from "react-router-dom";
 
 function NewPostPage() {
-  const [value, setValue] = useState("");
+  const descRef = useRef("");
   const [images, setImages] = useState([]);
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
+  const uwConfig = useMemo(
+    () => ({
+      multiple: true,
+      cloudName: "oysaj7bd",
+      uploadPreset: "realestate",
+      folder: "posts",
+    }),
+    [],
+  );
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    const formData = new FormData(e.target);
 
+    const formData = new FormData(e.target);
     const inputs = Object.fromEntries(formData);
+
+    console.log("Raw Latitude:", inputs.latitude);
+    console.log("Raw Longitude:", inputs.longitude);
+
+    console.log("Parsed Latitude:", parseFloat(inputs.latitude));
+    console.log("Parsed Longitude:", parseFloat(inputs.longitude));
 
     try {
       const res = await apiRequest.post("/posts", {
@@ -30,12 +46,12 @@ function NewPostPage() {
           bathroom: parseInt(inputs.bathroom),
           type: inputs.type,
           property: inputs.property,
-          latitude: parseInt(inputs.latitude),
-          longitude: parseInt(inputs.longitude),
+          latitude: parseFloat(inputs.latitude),
+          longitude: parseFloat(inputs.longitude),
           images: images,
         },
         postDetail: {
-          desc: value,
+          desc: descRef.current,
           utilities: inputs.utilities,
           pet: inputs.pet,
           income: inputs.income,
@@ -45,133 +61,147 @@ function NewPostPage() {
           restaurant: parseInt(inputs.restaurant),
         },
       });
-      navigate("/" + res.data.id);
+
+      navigate("/post/" + res.data.id);
     } catch (err) {
       console.log(err);
       setError(err.response?.data?.msg || err.message);
     }
-
-    console.log(inputs);
   };
 
   return (
     <div className="newPostPage">
       <div className="formContainer">
         <h1>Add New Post</h1>
+
         <div className="wrapper">
           <form onSubmit={handleSubmit}>
             <div className="item">
               <label htmlFor="title">Title</label>
-              <input id="title" name="title" type="text" />
+              <input id="title" name="title" type="text" required />
             </div>
+
             <div className="item">
               <label htmlFor="price">Price</label>
-              <input min={0} id="price" name="price" type="number" />
+              <input id="price" name="price" type="number" required />
             </div>
+
             <div className="item">
               <label htmlFor="address">Address</label>
-              <input id="address" name="address" type="text" />
+              <input id="address" name="address" type="text" required />
             </div>
+
             <div className="item description">
               <label htmlFor="desc">Description</label>
-              <ReactQuill theme="snow" value={value} onChangeText={setValue} />
+              <ReactQuill
+                theme="snow"
+                defaultValue=""
+                onChange={(content) => {
+                  descRef.current = content;
+                }}
+              />
             </div>
+
             <div className="item">
               <label htmlFor="city">City</label>
-              <input id="city" name="city" type="text" />
+              <input id="city" name="city" type="text" required />
             </div>
+
             <div className="item">
               <label htmlFor="bedroom">Bedroom Number</label>
-              <input min={1} id="bedroom" name="bedroom" type="number" />
+              <input id="bedroom" name="bedroom" type="number" required />
             </div>
+
             <div className="item">
               <label htmlFor="bathroom">Bathroom Number</label>
-              <input min={1} id="bathroom" name="bathroom" type="number" />
+              <input id="bathroom" name="bathroom" type="number" required />
             </div>
+
             <div className="item">
               <label htmlFor="latitude">Latitude</label>
-              <input id="latitude" name="latitude" type="text" />
+              <input id="latitude" name="latitude" type="text" required />
             </div>
+
             <div className="item">
               <label htmlFor="longitude">Longitude</label>
-              <input id="longitude" name="longitude" type="text" />
+              <input id="longitude" name="longitude" type="text" required />
             </div>
+
             <div className="item">
               <label htmlFor="type">Type</label>
-              <select name="type">
-                <option value="rent" defaultChecked>
-                  Rent
-                </option>
+              <select id="type" name="type">
+                <option value="rent">Rent</option>
                 <option value="buy">Buy</option>
               </select>
             </div>
+
             <div className="item">
-              <label htmlFor="type">Property</label>
-              <select name="property">
+              <label htmlFor="property">Property</label>
+              <select id="property" name="property">
                 <option value="apartment">Apartment</option>
                 <option value="house">House</option>
                 <option value="condo">Condo</option>
                 <option value="land">Land</option>
               </select>
             </div>
+
             <div className="item">
               <label htmlFor="utilities">Utilities Policy</label>
-              <select name="utilities">
+              <select id="utilities" name="utilities">
                 <option value="owner">Owner is responsible</option>
                 <option value="tenant">Tenant is responsible</option>
                 <option value="shared">Shared</option>
               </select>
             </div>
+
             <div className="item">
               <label htmlFor="pet">Pet Policy</label>
-              <select name="pet">
+              <select id="pet" name="pet">
                 <option value="allowed">Allowed</option>
                 <option value="not-allowed">Not Allowed</option>
               </select>
             </div>
+
             <div className="item">
               <label htmlFor="income">Income Policy</label>
-              <input
-                id="income"
-                name="income"
-                type="text"
-                placeholder="Income Policy"
-              />
+              <input id="income" name="income" type="text" />
             </div>
+
             <div className="item">
               <label htmlFor="size">Total Size (sqft)</label>
-              <input min={0} id="size" name="size" type="number" />
+              <input id="size" name="size" type="number" />
             </div>
+
             <div className="item">
               <label htmlFor="school">School</label>
-              <input min={0} id="school" name="school" type="number" />
+              <input id="school" name="school" type="number" />
             </div>
+
             <div className="item">
-              <label htmlFor="bus">bus</label>
-              <input min={0} id="bus" name="bus" type="number" />
+              <label htmlFor="bus">Bus</label>
+              <input id="bus" name="bus" type="number" />
             </div>
+
             <div className="item">
               <label htmlFor="restaurant">Restaurant</label>
-              <input min={0} id="restaurant" name="restaurant" type="number" />
+              <input id="restaurant" name="restaurant" type="number" />
             </div>
-            <button className="sendButton">Add</button>
+
+            <button type="submit" className="sendButton">
+              Add
+            </button>
+
             {error && <span>{error}</span>}
           </form>
         </div>
       </div>
+
       <div className="sideContainer">
-        {images.map((image, index) => {
-          return <img src={image} key={index} alt="" />;
-        })}
-        <UploadWidget
-          uwConfig={{
-            multiple: true,
-            cloudName: "oysaj7bd",
-            uploadPreset: "realestate",
-            folder: "posts",
-          }}
-          setState={setImages}
-        />
+        {images.map((image, index) => (
+          <img src={image} key={index} alt="" />
+        ))}
+
+        <UploadWidget uwConfig={uwConfig} setState={setImages} />
       </div>
     </div>
   );

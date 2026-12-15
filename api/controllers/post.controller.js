@@ -1,8 +1,22 @@
 import prisma from "../lib/prisma.js";
+import jwt from "jsonwebtoken";
 
 export const getPosts = async (req, res) => {
+  const query = req.query;
+
   try {
-    const posts = await prisma.post.findMany();
+    const posts = await prisma.post.findMany({
+      where: {
+        city: query.city || undefined,
+        type: query.type || undefined,
+        property: query.property || undefined,
+        bedroom: parseInt(query.bedroom) || undefined,
+        price: {
+          gte: parseInt(query.minPrice) || 0,
+          lte: parseInt(query.maxPrice) || 10000000,
+        },
+      },
+    });
     res.status(200).json(posts);
   } catch (err) {
     console.log(err);
@@ -12,6 +26,7 @@ export const getPosts = async (req, res) => {
 
 export const getPost = async (req, res) => {
   const id = req.params.id;
+
   try {
     const post = await prisma.post.findUnique({
       where: { id },
@@ -25,10 +40,40 @@ export const getPost = async (req, res) => {
         },
       },
     });
-    res.status(200).json(post);
+
+    if (!post) {
+      return res.status(404).json({ msg: "Post not found" });
+    }
+
+    const token = req.cookies?.token;
+    let isSaved = false;
+
+    if (token) {
+      try {
+        const payload = jwt.verify(token, process.env.JWT_SECRET_KEY);
+
+        const saved = await prisma.savedPost.findUnique({
+          where: {
+            userId_postId: {
+              userId: payload.id,
+              postId: id,
+            },
+          },
+        });
+
+        isSaved = !!saved;
+      } catch (err) {
+        console.log("Token verification failed:", err.message);
+      }
+    }
+
+    return res.status(200).json({
+      ...post,
+      isSaved,
+    });
   } catch (err) {
     console.log(err);
-    res.status(500).json({ msg: "Failed to get post" });
+    return res.status(500).json({ msg: "Failed to get post" });
   }
 };
 
@@ -50,6 +95,9 @@ export const addPost = async (req, res) => {
         },
       },
     });
+
+    console.log("Prisma Created Latitude:", newPost.latitude);
+    console.log("Prisma Created Longitude:", newPost.longitude);
     res.status(200).json(newPost);
   } catch (err) {
     console.error("ADD POST ERROR:", err);

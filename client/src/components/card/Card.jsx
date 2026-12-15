@@ -4,8 +4,8 @@ import "./card.scss";
 function Card({ item }) {
   return (
     <div className="card">
-      <Link to={`/${item.id}`} className="imageContainer">
-        <img src={item.img} alt="" />
+      <Link to={`/post/${item.id}`} className="imageContainer">
+        <img src={item.images?.[0] || "/no-image.png"} alt="" />
       </Link>
       <div className="textContainer">
         <h2 className="title">
