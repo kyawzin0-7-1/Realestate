@@ -137,3 +137,27 @@ export const profilePosts = async (req, res) => {
     res.status(500).json({ msg: "Failed to get profile posts!" });
   }
 };
+
+export const getNotificationNumber = async (req, res) => {
+  const tokenUserId = req.userId;
+
+  try {
+    const number = await prisma.chat.count({
+      where: {
+        userIds: {
+          has: tokenUserId,
+        },
+        NOT: {
+          seenBy: {
+            has: tokenUserId,
+          },
+        },
+      },
+    });
+
+    res.status(200).json(number);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ msg: "Failed to count!" });
+  }
+};
