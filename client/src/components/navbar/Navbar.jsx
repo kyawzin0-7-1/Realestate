@@ -20,17 +20,22 @@ function Navbar() {
     }
   }, [currentUser, fetchNotifications, resetNotifications]);
 
+  const closeMenu = () => setOpen(false);
+
   return (
-    <nav>
+    <nav className="navbar">
       <div className="left">
-        <a href="/" className="logo">
-          <img src="/myan.png" alt="" />
+        <Link to="/" className="logo" onClick={closeMenu}>
+          <img src="/myan.png" alt="MyanEstate logo" />
           <span>MyanEstate</span>
-        </a>
-        <a href="/">Home</a>
-        <a href="/">About</a>
-        <a href="/">Contact</a>
-        <a href="/">Agents</a>
+        </Link>
+
+        <div className="desktopLinks">
+          <Link to="/">Home</Link>
+          <Link to="/about">About</Link>
+          <Link to="/contact">Contact</Link>
+          <Link to="/agents">Agents</Link>
+        </div>
       </div>
 
       <div className="right">
@@ -44,35 +49,63 @@ function Navbar() {
 
             <Link to="/profile" className="profile">
               {number > 0 && <div className="notification">{number}</div>}
-              <span>Profile</span>
+              Profile
             </Link>
           </div>
         ) : (
-          <>
-            <a href="/login">Sign in</a>
-            <a href="/register" className="register">
+          <div className="authLinks">
+            <Link to="/login">Sign in</Link>
+            <Link to="/register" className="register">
               Sign up
-            </a>
-          </>
+            </Link>
+          </div>
         )}
 
-        <div className="menuIcon">
-          <img
-            src="/menu.png"
-            alt=""
-            onClick={() => setOpen((prev) => !prev)}
-          />
-        </div>
-
-        <div className={open ? "menu active" : "menu"}>
-          <a href="/">Home</a>
-          <a href="/">About</a>
-          <a href="/">Contact</a>
-          <a href="/">Agents</a>
-          <a href="/login">Sign in</a>
-          <a href="/register">Sign up</a>
-        </div>
+        <button
+          type="button"
+          className="menuIcon"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          onClick={() => setOpen((prev) => !prev)}
+        >
+          <span className={open ? "bar open" : "bar"}></span>
+          <span className={open ? "bar open" : "bar"}></span>
+          <span className={open ? "bar open" : "bar"}></span>
+        </button>
       </div>
+
+      <div className={open ? "mobileMenu active" : "mobileMenu"}>
+        <Link to="/" onClick={closeMenu}>
+          Home
+        </Link>
+        <Link to="/about" onClick={closeMenu}>
+          About
+        </Link>
+        <Link to="/contact" onClick={closeMenu}>
+          Contact
+        </Link>
+        <Link to="/agents" onClick={closeMenu}>
+          Agents
+        </Link>
+
+        {currentUser ? (
+          <Link to="/profile" onClick={closeMenu} className="mobileProfile">
+            Profile
+            {number > 0 && <span className="mobileNotification">{number}</span>}
+          </Link>
+        ) : (
+          <>
+            <Link to="/login" onClick={closeMenu}>
+              Sign in
+            </Link>
+            <Link to="/register" onClick={closeMenu} className="mobileRegister">
+              Sign up
+            </Link>
+          </>
+        )}
+      </div>
+
+      {open && <div className="menuOverlay" onClick={closeMenu}></div>}
     </nav>
   );
 }
