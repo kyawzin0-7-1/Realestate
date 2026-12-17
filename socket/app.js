@@ -1,8 +1,11 @@
 import { Server } from "socket.io";
 
+const PORT = process.env.PORT || 4000;
+
 const io = new Server({
   cors: {
-    origin: "http://localhost:5173",
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    methods: ["GET", "POST"],
   },
 });
 
@@ -10,6 +13,7 @@ let onlineUser = [];
 
 const addUser = (userId, socketId) => {
   const userExist = onlineUser.find((user) => user.userId === userId);
+
   if (!userExist) {
     onlineUser.push({ userId, socketId });
   }
@@ -24,9 +28,11 @@ const getUser = (userId) => {
 };
 
 io.on("connection", (socket) => {
+  console.log("User connected:", socket.id);
+
   socket.on("newUser", (userId) => {
     addUser(userId, socket.id);
-    console.log(onlineUser);
+    console.log("Online users:", onlineUser);
   });
 
   socket.on("sendMessage", ({ receiverId, data }) => {
@@ -39,7 +45,10 @@ io.on("connection", (socket) => {
 
   socket.on("disconnect", () => {
     removeUser(socket.id);
+    console.log("User disconnected:", socket.id);
   });
 });
 
-io.listen("4000");
+io.listen(PORT);
+
+console.log(`Socket server is running on port ${PORT}`);
