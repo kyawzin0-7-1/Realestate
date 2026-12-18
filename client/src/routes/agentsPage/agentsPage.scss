@@ -1,0 +1,79 @@
+.agentsPage {
+  padding: 50px 0;
+  color: #26342d;
+
+  .agentsHero {
+    padding: 90px 50px;
+    border-radius: 24px;
+    background: #f3eee4;
+    text-align: center;
+
+    span {
+      color: #a7824a;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    h1 {
+      margin: 25px auto;
+      max-width: 700px;
+      font-size: clamp(38px, 6vw, 60px);
+    }
+
+    p {
+      max-width: 550px;
+      margin: auto;
+      color: #777e78;
+      line-height: 1.8;
+    }
+
+    a {
+      display: inline-block;
+      margin-top: 30px;
+      padding: 14px 25px;
+      border-radius: 8px;
+      background: #26342d;
+      color: white;
+      text-decoration: none;
+    }
+  }
+
+  .agentsInfo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+    padding: 65px 20px;
+
+    h2 {
+      margin-bottom: 15px;
+      font-size: 30px;
+    }
+
+    p {
+      max-width: 600px;
+      color: #777e78;
+      line-height: 1.8;
+    }
+
+    a {
+      flex-shrink: 0;
+      color: #a7824a;
+      font-weight: 700;
+      text-decoration: none;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .agentsHero {
+      padding: 50px 20px;
+    }
+
+    .agentsInfo {
+      align-items: flex-start;
+      flex-direction: column;
+      padding: 45px 10px;
+    }
+  }
+}

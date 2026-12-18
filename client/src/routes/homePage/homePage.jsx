@@ -5,38 +5,82 @@ import { AuthContext } from "../../context/AuthContext.jsx";
 
 function HomePage() {
   const { currentUser } = useContext(AuthContext);
-  console.log(currentUser);
+
   return (
     <div className="homePage">
-      <div className="textContainer">
-        <div className="wrapper">
-          <h1 className="title">Find Real Estate & Get Your Dream Place</h1>
-          <p>
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Eos
-            explicabo suscipit cum eius, iure est nulla animi consequatur
-            facilis id pariatur fugit quos laudantium temporibus dolor ea
-            repellat provident impedit!
-          </p>
-          <SearchBar />
-          <div className="boxes">
-            <div className="box">
-              <h1>16+</h1>
-              <h2>Years of Experience</h2>
+      <section className="hero">
+        <div className="textContainer">
+          <div className="wrapper">
+            <div className="eyebrow">
+              <span className="eyebrowLine"></span>
+              YOUR NEXT CHAPTER STARTS HERE
             </div>
-            <div className="box">
-              <h1>200</h1>
-              <h2>Award Gained</h2>
+
+            <h1 className="title">
+              Find a place
+              <br />
+              to call <span>home.</span>
+            </h1>
+
+            <p className="description">
+              Discover a place where comfort meets convenience. Explore
+              properties and find the perfect space for your next chapter with
+              MyanEstate.
+            </p>
+
+            <div className="searchWrapper">
+              <SearchBar />
             </div>
-            <div className="box">
-              <h1>2000+</h1>
-              <h2>Property Ready</h2>
+
+            <div className="stats">
+              <div className="stat">
+                <h2>
+                  2,000<span>+</span>
+                </h2>
+                <p>Properties</p>
+              </div>
+
+              <div className="statDivider"></div>
+
+              <div className="stat">
+                <h2>
+                  1,500<span>+</span>
+                </h2>
+                <p>Happy Clients</p>
+              </div>
+
+              <div className="statDivider"></div>
+
+              <div className="stat">
+                <h2>
+                  50<span>+</span>
+                </h2>
+                <p>Locations</p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <div className="imgContainer">
-        <img src="/bg.png" alt="" />
-      </div>
+
+        <div className="imgContainer">
+          <img src="/bg.png" alt="Beautiful modern home" />
+
+          <div className="imageOverlay"></div>
+
+          <div className="imageBadge">
+            <div className="badgeIcon">⌂</div>
+            <div>
+              <span>Find your place</span>
+              <strong>Make it your home.</strong>
+            </div>
+          </div>
+
+          <div className="imageCaption">
+            <span>01 / 03</span>
+            <div></div>
+            <span>DISCOVER YOUR DREAM HOME</span>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
