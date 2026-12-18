@@ -99,6 +99,7 @@
       .icons {
         display: flex;
         gap: 10px;
+        flex-shrink: 0;
 
         .icon {
           border: 1px solid #999;
@@ -111,6 +112,32 @@
 
           &:hover {
             background-color: lightgray;
+          }
+        }
+
+        button.icon {
+          background: white;
+
+          &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+          }
+        }
+
+        .saveIcon.active {
+          background-color: #fecd51;
+          border-color: #fecd51;
+        }
+
+        .deleteIcon {
+          color: #d32f2f;
+          background-color: #ffebee !important;
+          border: 1px solid #ef9a9a !important;
+          font-size: 18px;
+
+          &:hover {
+            background-color: #ffcdd2 !important;
+            border-color: #d32f2f !important;
           }
         }
       }

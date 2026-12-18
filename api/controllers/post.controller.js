@@ -17,7 +17,37 @@ export const getPosts = async (req, res) => {
         },
       },
     });
-    res.status(200).json(posts);
+
+    let savedPostIds = [];
+
+    // Login ဝင်ထားသူရဲ့ Saved Posts တွေကို စစ်မယ်။
+    const token = req.cookies?.token;
+
+    if (token) {
+      try {
+        const payload = jwt.verify(token, process.env.JWT_SECRET_KEY);
+
+        const savedPosts = await prisma.savedPost.findMany({
+          where: {
+            userId: payload.id,
+          },
+          select: {
+            postId: true,
+          },
+        });
+
+        savedPostIds = savedPosts.map((item) => item.postId);
+      } catch (err) {
+        console.log("Token verification failed:", err.message);
+      }
+    }
+
+    const postsWithSavedStatus = posts.map((post) => ({
+      ...post,
+      isSaved: savedPostIds.includes(post.id),
+    }));
+
+    res.status(200).json(postsWithSavedStatus);
   } catch (err) {
     console.log(err);
     res.status(500).json({ msg: "Failed to get posts" });
@@ -120,19 +150,42 @@ export const updatePost = async (req, res) => {
 export const deletePost = async (req, res) => {
   const id = req.params.id;
   const tokenUserId = req.userId;
+
   try {
-    const post = await prisma.post.findUnique({ where: { id } });
+    const post = await prisma.post.findUnique({
+      where: { id },
+    });
 
-    if (!post) return res.status(404).json({ msg: "Post not found" });
+    if (!post) {
+      return res.status(404).json({ msg: "Post not found" });
+    }
 
+    // Check post ownership
     if (post.userId !== tokenUserId) {
       return res.status(403).json({ msg: "Not Authorized" });
     }
 
-    await prisma.post.delete({ where: { id } });
-    res.status(200).json({ msg: "Post Deleted" });
+    // Delete related data first
+    await prisma.postDetail.deleteMany({
+      where: { postId: id },
+    });
+
+    await prisma.savedPost.deleteMany({
+      where: { postId: id },
+    });
+
+    // Delete the post
+    await prisma.post.delete({
+      where: { id },
+    });
+
+    return res.status(200).json({ msg: "Post Deleted" });
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ msg: "Failed to delete post" });
+    console.error("DELETE POST ERROR:", err);
+
+    return res.status(500).json({
+      msg: "Failed to delete post",
+      error: err.message,
+    });
   }
 };

@@ -6,7 +6,7 @@ import { format } from "timeago.js";
 import { SocketContext } from "../../context/SocketContext";
 import { useNotificationStore } from "../../lib/notificationStore";
 
-function Chat({ chats: initialChats }) {
+function Chat({ chats: initialChats, initialChatId }) {
   const [chat, setChat] = useState(null);
   const [chats, setChats] = useState(initialChats);
 
@@ -30,7 +30,6 @@ function Chat({ chats: initialChats }) {
 
   const handleOpenChat = async (id, receiver) => {
     try {
-      // API မခေါ်ခင် လက်ရှိ frontend state ထဲက unread status ကို စစ်မယ်။
       const selectedChat = chats.find((item) => item.id === id);
 
       const wasUnread =
@@ -62,6 +61,21 @@ function Chat({ chats: initialChats }) {
       console.log(err);
     }
   };
+
+  const openedInitialChat = useRef(null);
+
+  useEffect(() => {
+    if (!initialChatId) return;
+
+    if (openedInitialChat.current === initialChatId) return;
+
+    const targetChat = chats.find((item) => item.id === initialChatId);
+
+    if (targetChat) {
+      openedInitialChat.current = initialChatId;
+      handleOpenChat(targetChat.id, targetChat.receiver);
+    }
+  }, [initialChatId, chats]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

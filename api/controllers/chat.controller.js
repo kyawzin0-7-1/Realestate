@@ -92,11 +92,42 @@ export const getChat = async (req, res) => {
 
 export const addChat = async (req, res) => {
   const tokenUserId = req.userId;
+  const receiverId = req.body.receiverId;
 
   try {
+    if (!receiverId || receiverId === tokenUserId) {
+      return res.status(400).json({
+        msg: "Invalid receiver!",
+      });
+    }
+
+    const receiver = await prisma.user.findUnique({
+      where: { id: receiverId },
+      select: { id: true },
+    });
+
+    if (!receiver) {
+      return res.status(404).json({
+        msg: "User not found!",
+      });
+    }
+
+    // ရှိပြီးသား Chat ကို အရင်ရှာမယ်။
+    const existingChat = await prisma.chat.findFirst({
+      where: {
+        userIds: {
+          hasEvery: [tokenUserId, receiverId],
+        },
+      },
+    });
+
+    if (existingChat) {
+      return res.status(200).json(existingChat);
+    }
+
     const newChat = await prisma.chat.create({
       data: {
-        userIds: [tokenUserId, req.body.receiverId],
+        userIds: [tokenUserId, receiverId],
       },
     });
 

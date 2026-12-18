@@ -1,12 +1,33 @@
 import "./listPage.scss";
+
 import Filter from "../../components/filter/Filter";
 import Card from "../../components/card/Card";
 import Map from "../../components/map/Map";
+
 import { Await, useLoaderData } from "react-router-dom";
-import { Suspense } from "react";
+
+import { Suspense, useEffect, useState } from "react";
 
 function ListPage() {
   const data = useLoaderData();
+
+  const [posts, setPosts] = useState([]);
+
+  useEffect(() => {
+    setPosts([]);
+
+    data.postResponse
+      .then((response) => {
+        setPosts(response.data);
+      })
+      .catch((err) => {
+        console.log("Failed to load posts:", err);
+      });
+  }, [data.postResponse]);
+
+  const handleDelete = (postId) => {
+    setPosts((prev) => prev.filter((post) => post.id !== postId));
+  };
 
   return (
     <div className="listPage">
@@ -19,11 +40,11 @@ function ListPage() {
               resolve={data.postResponse}
               errorElement={<p className="error">Error loading posts!</p>}
             >
-              {(postResponse) => (
+              {() => (
                 <div className="cards">
-                  {postResponse.data.length > 0 ? (
-                    postResponse.data.map((post) => (
-                      <Card key={post.id} item={post} />
+                  {posts.length > 0 ? (
+                    posts.map((post) => (
+                      <Card key={post.id} item={post} onDelete={handleDelete} />
                     ))
                   ) : (
                     <p>No properties found.</p>
@@ -41,7 +62,7 @@ function ListPage() {
             resolve={data.postResponse}
             errorElement={<p>Error loading map!</p>}
           >
-            {(postResponse) => <Map items={postResponse.data} />}
+            {() => <Map items={posts} />}
           </Await>
         </Suspense>
       </div>
