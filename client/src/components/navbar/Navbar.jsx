@@ -41,10 +41,12 @@ function Navbar() {
       <div className="right">
         {currentUser ? (
           <div className="user">
-            <img
-              src={currentUser.avatar || "/noavatar.png"}
-              alt="User Avatar"
-            />
+            <Link to="/profile" className="avatarLink" onClick={closeMenu}>
+              <img
+                src={currentUser.avatar || "/noavatar.png"}
+                alt="User Avatar"
+              />
+            </Link>
             <span>{currentUser.username}</span>
 
             <Link to="/profile" className="profile">
