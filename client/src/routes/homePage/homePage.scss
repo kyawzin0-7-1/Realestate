@@ -49,6 +49,7 @@
           width: 32px;
           height: 2px;
           background: #b18b52;
+          flex-shrink: 0;
         }
       }
 
@@ -89,6 +90,7 @@
 
       .searchWrapper {
         width: 100%;
+        box-sizing: border-box;
         padding: 10px;
         background: #ffffff;
         border: 1px solid #eeeae3;
@@ -132,17 +134,22 @@
           width: 1px;
           height: 38px;
           background: #e8e5df;
+          flex-shrink: 0;
         }
 
         @include sm {
-          gap: 18px;
+          justify-content: space-between;
+          gap: 12px;
+          margin-top: 8px;
 
-          .stat h2 {
-            font-size: 23px;
-          }
+          .stat {
+            h2 {
+              font-size: 23px;
+            }
 
-          .stat p {
-            font-size: 11px;
+            p {
+              font-size: 11px;
+            }
           }
         }
       }
@@ -244,13 +251,22 @@
 
   @include sm {
     min-height: auto;
+    height: auto;
     overflow: visible;
 
     .hero {
       min-height: auto;
+      height: auto;
+    }
+
+    .textContainer {
+      width: 100%;
+      flex: 1;
     }
 
     .textContainer .wrapper {
+      width: 100%;
+      box-sizing: border-box;
       padding: 35px 0;
       gap: 23px;
     }
