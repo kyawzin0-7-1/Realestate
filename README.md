@@ -6,7 +6,7 @@ MyanEstate is a full-stack real estate web application that allows users to expl
 
 - User registration and login
 - Secure authentication with JWT and bcrypt
-- Create, update, and delete property listings
+- Create, and delete property listings
 - Search and filter properties
 - View detailed property information
 - Upload property images using Cloudinary
